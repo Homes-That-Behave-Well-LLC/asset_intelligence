@@ -1,5 +1,9 @@
 name: HACS Validation
 
+# Marketplace validation (HACS action) as required by the Home Assistant
+# Marketplace publishing guide:
+# https://contributors.home-assistant.io/marketplace/reference/validation/
+
 on:
   pull_request:
   push:
@@ -14,10 +18,7 @@ jobs:
   hacs:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
       - name: HACS validation
-        uses: hacs/action@main
+        uses: hacs/action@22.5.0
         with:
           category: integration

@@ -51,13 +51,17 @@ Asset Intelligence remains useful as predecessor implementation and migration ev
 
 ## Installation
 
-### HACS (Recommended)
+### Home Assistant Marketplace (Recommended)
 
-1. Open HACS in Home Assistant.
-2. Go to Integrations and select the search/explore action.
-3. Search for `Asset Intelligence` and install it.
-4. Restart Home Assistant.
-5. Go to Settings > Devices & Services > Add Integration and add `Asset Intelligence`.
+Asset Intelligence is listed in the Home Assistant Marketplace catalog.
+
+1. In Home Assistant 2026.11 or later, open the **Marketplace**, search for `Asset Intelligence`, and
+   download it.
+2. Go to **Settings** > **Devices & services** > **Add integration** and add `Asset Intelligence`.
+   A first install needs no restart; updates and removal ask you to restart.
+
+On Home Assistant 2026.10 and earlier, install it the same way through HACS, then restart Home
+Assistant before adding the integration.
 
 ### Initial Setup Example
 
