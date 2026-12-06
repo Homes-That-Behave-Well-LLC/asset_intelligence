@@ -261,8 +261,18 @@ def _apply_explicit_registry_updates(
     device_registry = dr.async_get(hass)
     entity_registry = er.async_get(hass)
 
-    # Keep the Asset Intelligence device metadata aligned.
-    device = device_registry.async_get_device({(DOMAIN, str(asset_id))})
+    # Keep the Asset Intelligence device metadata aligned. The running
+    # coordinator's own config_entry is the authoritative owner of every
+    # device this integration creates (set by Home Assistant when the
+    # coordinator was constructed during that entry's setup).
+    runtime_entry = _get_runtime(hass)["coordinator"].config_entry
+    device = (
+        device_registry.async_get_device_by_identifier(
+            (DOMAIN, str(asset_id)), runtime_entry.entry_id
+        )
+        if runtime_entry
+        else None
+    )
     if device:
         update_args: Dict[str, Any] = {}
 
@@ -1468,7 +1478,14 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
                         asset_key,
                     )
 
-        device = device_registry.async_get_device({(DOMAIN, asset_key)})
+        runtime_entry = _get_runtime(hass)["coordinator"].config_entry
+        device = (
+            device_registry.async_get_device_by_identifier(
+                (DOMAIN, asset_key), runtime_entry.entry_id
+            )
+            if runtime_entry
+            else None
+        )
         if device:
             for entry in er.async_entries_for_device(entity_registry, device.id):
                 if entry.platform == DOMAIN:
@@ -3337,12 +3354,19 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
 
         device_registry = dr.async_get(hass)
         entity_registry = er.async_get(hass)
+        runtime_entry = _get_runtime(hass)["coordinator"].config_entry
 
         def registry_metadata(asset_id_value: str) -> tuple[str | None, str]:
             area_id: str | None = None
             labels: set[str] = set()
 
-            device = device_registry.async_get_device({(DOMAIN, str(asset_id_value))})
+            device = (
+                device_registry.async_get_device_by_identifier(
+                    (DOMAIN, str(asset_id_value)), runtime_entry.entry_id
+                )
+                if runtime_entry
+                else None
+            )
             if device:
                 area_id = device.area_id
                 labels.update(str(label) for label in (getattr(device, "labels", None) or []) if label)

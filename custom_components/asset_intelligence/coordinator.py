@@ -87,7 +87,13 @@ class AssetIntelligenceCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any
         self._active_measurements: dict[str, dict[str, Any]] = {}
     def _get_device_area_id(self, asset_id: str) -> str | None:
         device_registry = dr.async_get(self.hass)
-        device = device_registry.async_get_device({(DOMAIN, asset_id)})
+        device = (
+            device_registry.async_get_device_by_identifier(
+                (DOMAIN, asset_id), self.config_entry.entry_id
+            )
+            if self.config_entry
+            else None
+        )
         if device:
             return device.area_id
         return None
@@ -122,7 +128,13 @@ class AssetIntelligenceCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any
             return None
 
         device_registry = dr.async_get(self.hass)
-        linked_device = device_registry.async_get_device({(DOMAIN, linked_device_id)})
+        linked_device = (
+            device_registry.async_get_device_by_identifier(
+                (DOMAIN, linked_device_id), self.config_entry.entry_id
+            )
+            if self.config_entry
+            else None
+        )
         return linked_device.area_id if linked_device else None
 
     def _get_registry_labels(self, asset_id: str) -> list[str]:
@@ -133,7 +145,13 @@ class AssetIntelligenceCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any
         labels: set[str] = set()
 
         device_registry = dr.async_get(self.hass)
-        device = device_registry.async_get_device({(DOMAIN, asset_id)})
+        device = (
+            device_registry.async_get_device_by_identifier(
+                (DOMAIN, asset_id), self.config_entry.entry_id
+            )
+            if self.config_entry
+            else None
+        )
         if device and hasattr(device, "labels"):
             labels.update(str(label) for label in (getattr(device, "labels") or []) if label)
 

@@ -97,6 +97,9 @@ class FakeCoordinator:
     def __init__(self, hass, store):
         self.hass = hass
         self.store = store
+        # Matches the real AssetIntelligenceCoordinator, whose config_entry
+        # is auto-populated by Home Assistant during entry setup.
+        self.config_entry = SimpleNamespace(entry_id="entry_1")
         self.async_config_entry_first_refresh = AsyncMock()
         self.async_request_refresh = AsyncMock()
 
@@ -810,7 +813,10 @@ async def test_delete_asset_service_deletes_attached_documents_then_asset():
         async_remove=MagicMock(),
     )
     fake_device_registry = SimpleNamespace(
-        async_get_device=MagicMock(return_value=None),
+        # The real lookup now goes through async_get_device_by_identifier
+        # (config-entry-scoped); the deprecated async_get_device must not
+        # be called by the fixed code.
+        async_get_device_by_identifier=MagicMock(return_value=None),
         async_remove_device=MagicMock(return_value=True),
         async_update_device=MagicMock(),
     )
@@ -830,6 +836,11 @@ async def test_delete_asset_service_deletes_attached_documents_then_asset():
         {"provider_document_id": "asset_1/doc-2_manual.pdf"},
     ]
     assert document_storage.delete_asset_folder_calls == [{"asset_id": "asset_1"}]
+    # The config-entry-scoped lookup was used with the asset's identifier,
+    # scoped to this integration's single config entry ("entry_1" in _build_hass()).
+    fake_device_registry.async_get_device_by_identifier.assert_called_once_with(
+        (DOMAIN, "asset_1"), "entry_1"
+    )
 
 
 @pytest.mark.asyncio

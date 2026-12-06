@@ -28,6 +28,9 @@ class FakeCoordinator:
     def __init__(self, hass, store):
         self.hass = hass
         self.store = store
+        # Matches the real AssetIntelligenceCoordinator, whose config_entry
+        # is auto-populated by Home Assistant during entry setup.
+        self.config_entry = SimpleNamespace(entry_id="entry_1")
         self.async_config_entry_first_refresh = AsyncMock()
 
 
